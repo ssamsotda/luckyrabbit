@@ -131,6 +131,31 @@
   #overCard{padding:18px 30px 22px;text-align:center;font-size:clamp(20px,3vw,30px);line-height:1.35}
   #overCard h2{font-weight:400;color:var(--pink);font-size:1.6em;line-height:1.15}
   #overCard .big{font-size:2.4em;color:var(--blue);line-height:1.1;margin:6px 0}
+  /* 폰 가로처럼 키가 낮은 화면 */
+  @media (max-height:520px) and (orientation:landscape){
+    .screen{padding:6px}
+    .panel{gap:6px}
+    .titleWrap{margin-top:14px}
+    .bigTitle{padding:4px 28px 6px;outline-offset:-10px;border-width:4px;border-radius:30px}
+    .bigTitle .t1{font-size:20px} .bigTitle .t2{font-size:34px;margin-top:0}
+    .bigTitle::before{font-size:28px;top:-16px}
+    .bigTitle .wh i{width:34px;height:6px}
+    .ribbon{font-size:15px;padding:2px 14px 4px;border-width:3px}
+    .ops{padding:3px;gap:4px} .op{font-size:16px;padding:3px 12px 5px}
+    .levels{gap:8px} .levels .lvl{min-height:0;padding:6px 6px 8px;border-radius:18px}
+    .lvl .li{font-size:22px} .lvl .ln{font-size:20px} .lvl .lt{font-size:13px} .lvl .le{font-size:14px}
+    .howCard{padding:6px 14px 10px} .howCard h2{font-size:22px;margin-bottom:2px}
+    .plain{font-size:22px} .rules{gap:6px;margin-top:4px} .rr{font-size:17px;padding:5px 6px 7px}
+    .chk.big{font-size:18px;padding:3px 16px 5px} .chk.big input{width:22px;height:22px}
+    .go{font-size:24px;padding:4px 40px 8px} .back{font-size:15px}
+    #board{left:auto;right:8px;transform:none;width:47%;bottom:8px;padding:6px 8px 8px;border-radius:20px}
+    #board::before,#board::after{font-size:22px;top:-10px}
+    #qbox{font-size:34px;padding:2px 6px 4px} #timerBar{height:7px;margin-top:5px}
+    #pad{gap:5px;margin-top:6px} .k{font-size:24px;border-radius:12px;padding:1px 0 3px} .k.del,.k.ok{font-size:14px}
+    #scoreCard{padding:2px 12px 5px;border-width:3px} #scoreCard .lb{font-size:12px} #scoreCard .v{font-size:40px}
+    #titleSign{font-size:14px}
+    #overCard{padding:8px 18px 10px;font-size:18px}
+  }
   @media (max-width:700px){
     .levels{grid-template-columns:repeat(2,minmax(0,1fr))}
     .ops{gap:4px;padding:4px}
@@ -496,7 +521,7 @@ function gameOver(){
   $('overTitle').innerHTML = S.play==='clover' && S.lives<=0 ? '클로버를<br>다 썼어요!' : '오늘의<br>계단 오르기 끝!';
   $('overScore').textContent = `${S.idx}칸`;
   $('overMsg').innerHTML = (newBest && S.idx>0 ? '👑 새 최고 기록이에요!<br>' : `👑 최고 기록은 ${S.best}칸이에요.<br>`)
-    + `🔥 가장 많이 연속으로 맞힌 건 ${S.bestStreak}번!`;
+    + `🔥 연속으로 가장 많이<br>맞힌 건 ${S.bestStreak}번!`;
   $('overScreen').classList.remove('hidden');
   document.body.classList.add('menu');
 }
@@ -506,10 +531,11 @@ let W=0,H=0,SW=120,SH=80,AX=0,AY=0;
 function resize(){
   const dpr = window.devicePixelRatio||1;
   W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-  const boardTop = $('board').getBoundingClientRect().top;
-  SW = Math.max(70, Math.min(W*(W<H?0.2:0.15), 190));
-  SH = Math.max(52, Math.min((boardTop-60)/4.2, SW*1.05));
-  AX = W*0.42; AY = boardTop - SH*0.75;
+  const shortLand = H<520 && W>H;    // 폰 가로: 문제판이 오른쪽에 있어서 계단은 왼쪽 아래까지 써요
+  const boardTop = shortLand ? H-10 : $('board').getBoundingClientRect().top;
+  SW = Math.max(shortLand?62:70, Math.min(W*(W<H?0.2:0.15), 190));
+  SH = Math.max(shortLand?46:52, Math.min((boardTop-60)/4.2, SW*1.05));
+  AX = shortLand ? W*0.25 : W*0.42; AY = boardTop - SH*0.75;
   $('ctrl').style.top = ($('top').getBoundingClientRect().bottom + 4) + 'px';
   $('toast').style.top = ($('ctrl').getBoundingClientRect().bottom + 12) + 'px';   // 알림창은 버튼 줄 아래에
 }
