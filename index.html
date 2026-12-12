@@ -56,7 +56,7 @@
   #bonus{position:absolute;right:8%;bottom:calc(100% + 8px);background:#fff;border:4px solid #B65CE0;color:#8A2BC2;border-radius:30px;padding:4px 16px 6px;font-size:clamp(20px,3.4vw,36px);transform:rotate(-6deg);display:none;animation:wob .6s infinite alternate}
   @keyframes wob{to{transform:rotate(4deg) scale(1.06)}}
 
-  #toast{position:absolute;left:50%;top:max(110px,13%);transform:translate(-50%,-20px);opacity:0;padding:10px 24px 12px;font-size:clamp(22px,4.4vw,44px);text-align:center;line-height:1.25;transition:.35s;pointer-events:none;z-index:4;white-space:nowrap}
+  #toast{position:absolute;left:50%;top:max(110px,13%);transform:translate(-50%,-20px);opacity:0;padding:10px 24px 12px;font-size:clamp(22px,4.4vw,44px);text-align:center;line-height:1.25;transition:.35s;pointer-events:none;z-index:8;white-space:nowrap}
   #toast.show{opacity:1;transform:translate(-50%,0)}
   #toast small{display:block;font-size:.65em;color:var(--blue)}
 
@@ -64,12 +64,22 @@
   .screen{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(120,190,240,.55);overflow:auto}
   .hidden{display:none!important}
   body.menu #board,body.menu #stopBtn,body.menu #top{visibility:hidden}
-  body.menu #ctrl{top:12px !important}
+  body.menu #ctrl{visibility:hidden}
   .panel{width:min(880px,100%);display:flex;flex-direction:column;align-items:center;gap:12px}
-  .bigTitle{padding:8px 34px 12px;text-align:center;font-size:clamp(24px,4vw,44px);line-height:1.1;position:relative}
-  .bigTitle b{display:block;color:var(--pink);font-weight:400;font-size:1.4em}
-  .bigTitle::before{content:'🍀';position:absolute;left:-22px;top:-18px;font-size:1.3em;transform:rotate(-18deg)}
-  .bigTitle::after{content:'🍀';position:absolute;right:-22px;bottom:-14px;font-size:1.3em;transform:rotate(18deg)}
+  .titleWrap{position:relative;margin-top:24px}
+  .bigTitle{position:relative;z-index:1;text-align:center;background:#FFFBF5;border:6px solid #FF9CBF;border-radius:46px;padding:12px clamp(30px,5vw,60px) 16px;outline:3px dashed #FFC2D6;outline-offset:-15px;box-shadow:0 6px 0 rgba(255,140,180,.35),0 10px 24px rgba(0,0,0,.12);line-height:1}
+  .bigTitle .t1{display:inline-block;font-size:clamp(30px,4.4vw,54px);color:#FF8A1A;text-shadow:0 2px 0 #fff;padding:0 8px;background:linear-gradient(transparent 60%,#FFE58A 60%,#FFE58A 85%,transparent 85%)}
+  .bigTitle .t2{display:block;font-size:clamp(50px,7.6vw,100px);margin-top:4px;letter-spacing:4px}
+  .bigTitle .t2 .s{color:#FF5C8A} .bigTitle .t2 .g{color:#9B4FC9}
+  .bigTitle::before{content:'🍀';position:absolute;left:-14px;top:-30px;font-size:clamp(40px,5vw,62px);transform:rotate(-15deg)}
+  .bigTitle .wh{position:absolute;top:52%;width:0;height:0}
+  .bigTitle .wh.l{left:-8px} .bigTitle .wh.r{right:-8px}
+  .bigTitle .wh i{position:absolute;width:58px;height:9px;margin-top:-5px;border-radius:6px;background:#FF8FB1;border:2px solid #fff}
+  .bigTitle .wh.l i{right:0;transform-origin:right center} .bigTitle .wh.r i{left:0;transform-origin:left center}
+  .bigTitle .wh i:nth-child(1){top:-13px} .bigTitle .wh i:nth-child(2){top:13px}
+  .bigTitle .wh.l i:nth-child(1){transform:rotate(10deg)} .bigTitle .wh.l i:nth-child(2){transform:rotate(-10deg)}
+  .bigTitle .wh.r i:nth-child(1){transform:rotate(-10deg)} .bigTitle .wh.r i:nth-child(2){transform:rotate(10deg)}
+  .ribbon{background:#F1E7FF;border:4px solid #CDB4F5;color:#5E2F96;border-radius:16px;padding:4px 24px 8px;font-size:clamp(18px,2.6vw,30px);box-shadow:0 4px 0 rgba(150,110,220,.3);white-space:nowrap}
   .row{display:flex;gap:12px;width:100%;flex-wrap:wrap;justify-content:center}
   .box{padding:10px 12px 12px;flex:1;min-width:260px}
   .box h3{font-weight:400;text-align:center;font-size:clamp(18px,2.6vw,26px);margin-bottom:8px;color:var(--woodD)}
@@ -165,7 +175,8 @@
   <!-- 시작 화면: 난이도만 -->
   <div class="screen" id="startScreen">
     <div class="panel">
-      <div class="bigTitle card">깡충깡충<b>셈 계단</b></div>
+      <div class="titleWrap"><div class="bigTitle"><span class="t1">깡충깡충</span><span class="t2"><span class="s">셈</span> <span class="g">계단</span></span><span class="wh l"><i></i><i></i></span><span class="wh r"><i></i><i></i></span></div></div>
+      <div class="ribbon">💗 1학년 덧셈, 뺄셈을 게임으로! 💗</div>
       <div class="ops">
         <button class="op" data-v="+">➕ 덧셈</button>
         <button class="op" data-v="-">➖ 뺄셈</button>
@@ -500,6 +511,7 @@ function resize(){
   SH = Math.max(52, Math.min((boardTop-60)/4.2, SW*1.05));
   AX = W*0.42; AY = boardTop - SH*0.75;
   $('ctrl').style.top = ($('top').getBoundingClientRect().bottom + 4) + 'px';
+  $('toast').style.top = ($('ctrl').getBoundingClientRect().bottom + 12) + 'px';   // 알림창은 버튼 줄 아래에
 }
 addEventListener('resize', resize);
 const sx = x => AX + (x-S.camX)*SW;
