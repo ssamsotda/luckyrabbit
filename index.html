@@ -115,6 +115,7 @@
   .howCard h2{font-weight:400;color:var(--pink);font-size:clamp(30px,4.6vw,46px);margin-bottom:6px}
   .howCard p{font-size:clamp(22px,3.3vw,32px);line-height:1.35;padding:8px 0;border-top:3px dashed #E8D2B0}
   .plain{font-size:clamp(28px,4.4vw,50px);color:#222;line-height:1.3;white-space:nowrap}
+  .note{display:inline-block;margin:4px 0 2px;padding:3px 16px 6px;border-radius:999px;background:#2B2160;color:#FFD43B;font-size:clamp(18px,2.8vw,28px)}
   .plain .o{color:#22A447} .plain .x{color:#E8374F}
   .plain .ar{font-family:system-ui,sans-serif;font-weight:900}
   .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
@@ -145,7 +146,7 @@
     .levels{gap:8px} .levels .lvl{min-height:0;padding:6px 6px 8px;border-radius:18px}
     .lvl .li{font-size:22px} .lvl .ln{font-size:20px} .lvl .lt{font-size:13px} .lvl .le{font-size:14px}
     .howCard{padding:6px 14px 10px} .howCard h2{font-size:22px;margin-bottom:2px}
-    .plain{font-size:22px} .rules{gap:6px;margin-top:4px} .rr{font-size:17px;padding:5px 6px 7px}
+    .plain{font-size:22px} .note{font-size:14px;padding:1px 10px 3px;margin:2px 0} .rules{gap:6px;margin-top:4px} .rr{font-size:17px;padding:5px 6px 7px}
     .chk.big{font-size:18px;padding:3px 16px 5px} .chk.big input{width:22px;height:22px}
     .go{font-size:24px;padding:4px 40px 8px} .back{font-size:15px}
     #board{left:auto;right:8px;transform:none;width:47%;bottom:8px;padding:6px 8px 8px;border-radius:20px}
@@ -223,6 +224,7 @@
         <h2>🎮 놀이 방법</h2>
         <div class="plain"><span class="o">O</span> 맞히면 1칸 <span class="ar">⬆</span></div>
         <div class="plain"><span class="x">X</span> 틀리면 3칸 <span class="ar">⬇</span></div>
+        <div class="note">10칸부터는 틀리면 바로 끝!</div>
         <div class="rules">
           <div class="rr st"><span class="mk">⭐</span><span class="tx">별</span><span class="nm">2칸</span><span class="ar">⬆</span></div>
           <div class="rr gf"><span class="mk">🎁</span><span class="tx">선물</span><span class="nm">3칸</span><span class="ar">⬆</span></div>
@@ -424,12 +426,15 @@ function newProblem(){
   S.input=''; S.prob = makeProblem(tier, S.ops);
   showProblem();
   const base = tier==='lv10' ? 15 : tier==='lv20' ? 20 : 25;
-  S.timeMax = Math.max(base*0.6, base - Math.floor(S.idx/15)); S.timeLeft = S.timeMax;
+  // 시간: 15칸마다 1초씩 줄다가(최소 60%), 100칸부터는 더 짧게(40%)
+  S.timeMax = S.idx>=100 ? base*0.4 : Math.max(base*0.6, base - Math.floor(S.idx/15)); S.timeLeft = S.timeMax;
+  if(S.idx>=10 && !S.warned){ S.warned=true; setTimeout(()=>toast('⚠️ 10칸부터는<small>틀리면 바로 끝나요!</small>',2200),700) }
+  if(S.idx>=100 && !S.warned100){ S.warned100=true; setTimeout(()=>toast('🔥 100칸 돌파!<small>이제 시간이 더 짧아져요!</small>',2200),700) }
   S.lock = false;
 }
 
 function start(){
-  Object.assign(S,{path:[0], idx:0, streak:0, bestStreak:0, lives:3, collected:{}, anim:null, seq:null, cloud:null, camX:0, camY:0, parts:[], floats:[]});
+  Object.assign(S,{fell:false, warned:false, warned100:false, path:[0], idx:0, streak:0, bestStreak:0, lives:3, collected:{}, anim:null, seq:null, cloud:null, camX:0, camY:0, parts:[], floats:[]});
   S.bun = {x:0,y:0,rot:0,face:1,happy:0};
   S.best = loadBest(); $('sScore').textContent = 0;
   S.running = true;
@@ -512,6 +517,9 @@ function miss(){
   if(S.play==='clover'){
     S.lives--; over = S.lives<=0;
     msg = over ? `으악! 떨어졌어요!<small>정답은 ${ansText}</small>` : `🍀 클로버가 하나 사라졌어요<small>정답은 ${ansText}</small>`;
+  } else if(S.idx >= 10){            // 10칸부터는 구름이 없어요: 떨어지면 끝
+    over = true; S.fell = true;
+    msg = `으악! 떨어졌어요!<small>정답은 ${ansText}</small>`;
   } else {
     target = Math.max(0, S.idx-3);
     msg = `☁️ 구름이 받아줬어요! 3칸 ⬇<small>정답은 ${ansText}</small>`;
@@ -535,7 +543,7 @@ function gameOver(){
   S.running=false; S.lock=true; bgmStop(); sfx.over();
   const newBest = S.idx > S.best;
   if(newBest){ S.best=S.idx; saveBest(S.idx) }
-  $('overTitle').innerHTML = S.play==='clover' && S.lives<=0 ? '클로버를<br>다 썼어요!' : '오늘의<br>계단 오르기 끝!';
+  $('overTitle').innerHTML = S.fell ? '으악!<br>떨어졌어요!' : '오늘의<br>계단 오르기 끝!';
   $('overScore').textContent = `${S.idx}칸`;
   $('overMsg').innerHTML = (newBest && S.idx>0 ? '👑 새 최고 기록이에요!<br>' : `👑 최고 기록은 ${S.best}칸이에요.<br>`)
     + `🔥 연속으로 가장 많이<br>맞힌 건 ${S.bestStreak}번!`;
